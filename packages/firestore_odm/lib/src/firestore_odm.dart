@@ -4,10 +4,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Main ODM class for managing Firestore transactions and operations
 class FirestoreODM {
-  const FirestoreODM._();
+  const FirestoreODM();
 
   /// Singleton instance of FirestoreODM
-  static const FirestoreODM instance = FirestoreODM._();
+  static const FirestoreODM instance = FirestoreODM();
 
   /// Runs a Firestore transaction with automatic success handler management
   ///
