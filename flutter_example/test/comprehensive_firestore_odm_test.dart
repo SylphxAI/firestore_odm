@@ -151,19 +151,21 @@ void main() {
         final currentUser2 = await odm.users.doc('tx_user2').get();
 
         // Perform "transaction" - transfer followers
-        await odm.users
-            .doc('tx_user1')
-            .update
-            .profile(
+        await odm.users.doc('tx_user1').incrementalModify((user) {
+          return user.copyWith(
+            profile: user.profile.copyWith(
               followers: currentUser1!.profile.followers - transferAmount,
-            );
+            ),
+          );
+        });
 
-        await odm.users
-            .doc('tx_user2')
-            .update
-            .profile(
+        await odm.users.doc('tx_user2').incrementalModify((user) {
+          return user.copyWith(
+            profile: user.profile.copyWith(
               followers: currentUser2!.profile.followers + transferAmount,
-            );
+            ),
+          );
+        });
 
         // Assert
         final finalUser1 = await odm.users.doc('tx_user1').get();
@@ -219,7 +221,11 @@ void main() {
         await odm.users.doc('stream_user').incrementalModify((user) {
           return user.copyWith(name: 'Updated Stream User');
         });
-        await odm.users.doc('stream_user').update.profile(followers: 20);
+        await odm.users.doc('stream_user').incrementalModify((user) {
+          return user.copyWith(
+            profile: user.profile.copyWith(followers: 20),
+          );
+        });
 
         // Wait for changes to propagate
         await Future.delayed(Duration(milliseconds: 200));
@@ -428,10 +434,12 @@ void main() {
 
         // Act - Complex filter: Premium users under 30 with rating > 4.0
         final filteredUsers = await odm.users
-            .whereIsPremium(isEqualTo: true)
-            .whereAge(isLessThan: 30)
-            .whereRating(isGreaterThan: 4.0)
-            .whereIsActive(isEqualTo: true)
+            .where((filter) => filter.and(
+              filter.isPremium(isEqualTo: true),
+              filter.age(isLessThan: 30),
+              filter.rating(isGreaterThan: 4.0),
+              filter.isActive(isEqualTo: true),
+            ))
             .get();
 
         // Assert
@@ -470,8 +478,10 @@ void main() {
 
         // Act - Range query: Ages between 30 and 50 (inclusive)
         final rangeUsers = await odm.users
-            .whereAge(isGreaterThanOrEqualTo: 30)
-            .whereAge(isLessThanOrEqualTo: 50)
+            .where((filter) => filter.and(
+              filter.age(isGreaterThanOrEqualTo: 30),
+              filter.age(isLessThanOrEqualTo: 50),
+            ))
             .orderByAge()
             .get();
 
