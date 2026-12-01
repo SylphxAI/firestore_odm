@@ -57,7 +57,7 @@ jobs:
 
       - name: Brand files
         # Fails when a brand file or a surface copy drifts from brand/.
-        uses: SylphxAI/.github/.github/actions/brand@a6c81b4bcda66bf624f0a68e25e63b3c0ed043eb # shared brand generator
+        uses: SylphxAI/.github/.github/actions/brand@main # shared brand generator
 
       - name: README links are absolute (pub.dev page)
         run: sh scripts/check-readme-links.sh
@@ -171,7 +171,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Non-v7 ids on added lines (owner standards/identifiers.md)
-        uses: SylphxAI/.github/.github/actions/identifiers@e4a5ea41cbcc87cd93914f89f0d7c3981c868bf9
+        uses: SylphxAI/.github/.github/actions/identifiers@main
 
   # A change that adds a direct chat-API host fails here; chat goes through
   # Notify. Full history so the check diffs only the lines the change adds.
@@ -188,7 +188,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Direct chat-API hosts on added lines
-        uses: SylphxAI/.github/.github/actions/chat-senders@5cfd55a41435cca8e4b7caf6506faf04ca08d200
+        uses: SylphxAI/.github/.github/actions/chat-senders@main
         with:
           mode: fail
 
@@ -224,7 +224,7 @@ jobs:
     runs-on: sylphx-linux-control
     timeout-minutes: 5
     steps:
-      - uses: SylphxAI/.github/.github/actions/needs-pass@96195d86b550ab1205159acb1ae0d75b1fbed47f # main
+      - uses: SylphxAI/.github/.github/actions/needs-pass@main
         with:
           needs: ${{ toJSON(needs) }}
           required: ${{ format('chat-senders{0}{1}{2}{3}{4}{5}', (github.event_name != 'merge_group') && ',changes' || '', (github.event_name == 'workflow_dispatch' || (github.event_name != 'merge_group' && needs.changes.outputs.code == 'true')) && ',check' || '', (github.event_name == 'workflow_dispatch' || (github.event_name != 'merge_group' && needs.changes.outputs.code == 'true')) && ',site' || '', (github.event_name != 'merge_group') && ',identifiers' || '', (github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch') && ',platforms' || '', (github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch') && ',e2e-emulator' || '') }}
