@@ -215,6 +215,9 @@ jobs:
   # same verdict under the one context the org ruleset names. Skipped lanes
   # pass; a failed or cancelled lane fails.
   ci-ok:
+    permissions:
+      contents: read
+      pull-requests: read
     if: always()
     needs: [changes, check, site, identifiers, chat-senders, platforms, e2e-emulator]
     # The reserved gate pool (Kueue queue scale-set-gate, never lends): an
@@ -224,7 +227,7 @@ jobs:
     runs-on: sylphx-linux-control
     timeout-minutes: 5
     steps:
-      - uses: SylphxAI/.github/.github/actions/needs-pass@main
+      - uses: SylphxAI/.github/.github/actions/ci-ok@main
         with:
           needs: ${{ toJSON(needs) }}
           required: ${{ format('chat-senders{0}{1}{2}{3}{4}{5}', (github.event_name != 'merge_group') && ',changes' || '', (github.event_name == 'workflow_dispatch' || (github.event_name != 'merge_group' && needs.changes.outputs.code == 'true')) && ',check' || '', (github.event_name == 'workflow_dispatch' || (github.event_name != 'merge_group' && needs.changes.outputs.code == 'true')) && ',site' || '', (github.event_name != 'merge_group') && ',identifiers' || '', (github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch') && ',platforms' || '', (github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch') && ',e2e-emulator' || '') }}
