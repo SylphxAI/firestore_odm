@@ -1,0 +1,37 @@
+name: Deep Verify
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '29 3 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deep-verify-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  exam-room:
+    name: Exam-room guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: SylphxAI/.github/.github/actions/exam-room-guard@main
+
+  deep-verify:
+    uses: SylphxAI/.github/.github/workflows/async-deep-verify.yml@main
+    permissions:
+      contents: read
+    with:
+      base-ref: main
+      cold-probe-cmd: 'python3 -I -c "import urllib.request; urls = [''https://sylphxai.github.io/firestore_odm/'']; [(__import__(''sys'').exit(1) if r.status != 200 or not r.read(1) else print(f''OK {r.status} {u}'')) for u in urls for r in [urllib.request.urlopen(urllib.request.Request(u, headers={''User-Agent'': ''sylphx-deep-verify/1''}), timeout=15)]]"'
